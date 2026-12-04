@@ -1,0 +1,29 @@
+# Local / single-server setup: SynCora AI + Qdrant (document library).
+# Ports are bound to 127.0.0.1 only: put them behind your private network, never the public internet.
+services:
+  syncora-ai:
+    build: .
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ingest-state:/app/.ingest-state
+      # SaaS: mount the tenant registry and set TENANTS_FILE=/app/tenants.json in .env
+      # - ./tenants.json:/app/tenants.json:ro
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  qdrant-data:
+  ingest-state:

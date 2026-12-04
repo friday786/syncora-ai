@@ -1,0 +1,9 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27
+openai>=1.60
+pydantic>=2.7
+python-dotenv>=1.0
+# Document search (Phase 2 fills the library; search works once Qdrant is configured)
+qdrant-client>=1.12
+fastembed>=0.4
