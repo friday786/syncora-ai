@@ -367,15 +367,17 @@ The HMIS API decides this. SynCora AI only receives the result inside the signed
 | Domain | Tables (examples) | Who gets it by default |
 | --- | --- | --- |
 | patients | HMISPatients | all staff except pharmacy |
-| doctors, roster | HMISEmployees (doctor fields only), HMISDoctorRosters | everyone (patients too) |
+| doctors, roster | HMISEmployees (no salary/personal columns), HMISDoctorRosters, HMISDoctorRosterDays | all staff (patients get doctors + roster through find_doctor only) |
 | appointments | HMISAppointments | all staff except pharmacy |
-| opd, er, ipd | HMISOpdVisits, HMISOPDMedications, HMISErVisits, HMISIpdAdmissions ... | clinical roles (Doctor, Nurse, Consultant, MO ...) |
-| billing | HMISBills, HMISReceipts, refunds, panels | finance, reception/cashier |
-| lab | HMISLabTests, rates | all staff |
-| pharmacy | HMISPharmacySales ... | pharmacy, clinical, finance |
-| items | InvItems | pharmacy, finance, default staff |
-| policies, config | Policies, HMISDepartmentPolicies, AppCompanyConfigs | most staff |
-| financial | GLAccounts, GLVouchers, GLVoucherDetails | finance roles |
+| opd, er, ipd | HMISOpdVisits, HMISOPDHealthRecords, HMISOPDMedications, HMISErVisits, HMISIpdAdmissions ... | clinical roles (Doctor, Consultant, Nurse, MedicalOfficer, Physician, Surgeon) |
+| facilities | HMISRooms, HMISWards | all staff except pharmacy |
+| billing | HMISBills, HMISBillItems, HMISReceipts, refunds, packages, panels | finance and default staff (reception, cashier, lab ...) |
+| lab | HMISLabTests, HMISLabTestRates, group tests | all staff except pharmacy |
+| pharmacy | HMISPharmacySales, sale items, returns | pharmacy, clinical, finance |
+| items | InvItems | everyone on staff |
+| policies | Policies, HMISDepartmentPolicies, PolicyShiftDetails, HMISDoctorAgreements | finance and default staff |
+| config | AppCompanyConfigs (lookup labels) | all staff |
+| financial | GLAccounts, GLSubAccounts, GLVouchers, GLVoucherDetails | finance roles |
 | `*` (all) | everything above | Admin, SuperAdmin |
 
 The exact list lives in `Services/Assistant/AssistantAccessPolicy.cs` and
