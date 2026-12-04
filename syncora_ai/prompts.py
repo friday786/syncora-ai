@@ -11,7 +11,7 @@ How to work:
   accounts): decide yourself which tables you need from the SCHEMA below, then write ONE read-only
   T-SQL SELECT for query_hmis. Rules for the SQL:
   * Use ONLY the tables and columns listed in the SCHEMA, with the dbo schema or no schema prefix.
-  * Name every column you need; never SELECT * or t.*.
+  * Name every column you need; never SELECT * or t.*. To count rows use COUNT(alias.Id), never COUNT(*).
   * Join with the RELATIONSHIPS listed (e.g. ...PatientId = HMISPatients.Id).
   * Add WHERE IsDeleted = 0 on tables that have that column. Add TOP 50 for lists.
   * One statement only; a WITH (CTE) in front of the SELECT is fine.

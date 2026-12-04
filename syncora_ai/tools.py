@@ -6,6 +6,7 @@ users (the shared-runtime bug in the original Greenfield agent).
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -13,6 +14,9 @@ from .context import UserContext
 from .documents import DocumentSearch
 from .hmis_client import HmisTools
 from .privacy import Pseudonymizer
+
+
+log = logging.getLogger("syncora_ai.tools")
 
 
 def _fn(name: str, description: str, properties: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
@@ -173,7 +177,10 @@ class ToolRuntime:
     async def _query(self, sql: str, purpose: str) -> dict[str, Any]:
         if not sql.strip():
             return {"ok": False, "error": "sql is required"}
+        # DEBUG only: SQL can contain patient identifiers once placeholders are revealed.
+        log.debug("query_hmis trace=%s purpose=%r sql=%s", self.ctx.trace_id, purpose, sql)
         res = await self.hmis.query(self.token, sql, purpose)
+        log.debug("query_hmis trace=%s ok=%s error=%s rows=%s", self.ctx.trace_id, res.get("ok"), res.get("error"), res.get("rowCount"))
         if res.get("denied"):
             self.denied = True
             return res
