@@ -47,6 +47,29 @@ def test_stream_emits_answer_event():
         assert "event: answer" in body and "Hello" in body
 
 
+def test_stream_sends_heartbeat_while_the_model_is_slow(monkeypatch):
+    import asyncio
+
+    from syncora_ai import api as api_module
+
+    monkeypatch.setattr(api_module, "HEARTBEAT_SECONDS", 0.05)
+
+    class SlowLlm(ScriptedLlm):
+        async def complete(self, messages, tools=None):
+            await asyncio.sleep(0.3)
+            return await super().complete(messages, tools)
+
+    agent = Agent(make_settings(), SlowLlm([LlmReply("Hello")]))
+    tenants = [_tenant("default", SECRET)]
+    services = {t.id: TenantServices(t, FakeHmis(), NoDocuments()) for t in tenants}
+    slow = TestClient(create_app(make_settings(), agent, TenantRegistry(tenants), services))
+    with slow:
+        with slow.stream("POST", "/v1/chat/stream", json={"message": "hi"},
+                         headers={"X-Assistant-Context": make_token()}) as r:
+            body = "".join(r.iter_text())
+    assert ": ping" in body and body.index(": ping") < body.index("event: answer") and "Hello" in body
+
+
 def test_multi_tenant_needs_tenant_header_and_matching_secret():
     tenants = [_tenant("alpha", SECRET), _tenant("beta", OTHER_SECRET)]
     with _client([LlmReply("ok"), LlmReply("ok")], tenants) as c:

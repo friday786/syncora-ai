@@ -32,6 +32,8 @@ from .hmis_client import HmisClient, HmisTools
 from .llm import OpenAiCompatibleLlm
 from .tenants import Tenant, TenantError, TenantRegistry
 
+HEARTBEAT_SECONDS = 15.0
+
 log = logging.getLogger("syncora_ai")
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper(), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -175,7 +177,13 @@ def create_app(
             task = asyncio.create_task(worker())
             try:
                 while True:
-                    item = await queue.get()
+                    try:
+                        item = await asyncio.wait_for(queue.get(), timeout=HEARTBEAT_SECONDS)
+                    except asyncio.TimeoutError:
+                        # SSE comment: keeps proxies (IIS ARR, nginx, the Angular dev proxy) from
+                        # closing an idle connection while the model is still thinking. Clients ignore it.
+                        yield b": ping\n\n"
+                        continue
                     if item is None:
                         break
                     kind, payload = item
