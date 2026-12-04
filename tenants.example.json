@@ -1,0 +1,19 @@
+{
+  "tenants": [
+    {
+      "id": "shifa-isb",
+      "name": "Example Hospital Islamabad",
+      "sharedSecretEnv": "TENANT_SHIFA_ISB_SECRET",
+      "hmisApiBaseUrl": "https://hmis-api.example-hospital.internal",
+      "documentsCollection": "shifa_isb_documents",
+      "enabled": true
+    },
+    {
+      "id": "city-lhr",
+      "name": "Example City Hospital Lahore",
+      "sharedSecretEnv": "TENANT_CITY_LHR_SECRET",
+      "hmisApiBaseUrl": "https://hmis-api.city-hospital.internal",
+      "enabled": false
+    }
+  ]
+}

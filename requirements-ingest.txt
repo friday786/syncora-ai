@@ -1,0 +1,4 @@
+-r requirements.txt
+# Phase 2 document ingestion (PDF + Word). Scanned PDFs need OCR first (e.g. ocrmypdf).
+pypdf>=4.2
+python-docx>=1.1

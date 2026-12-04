@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+tenants.json
+.venv/
+__pycache__/
+.pytest_cache/
+.ingest-state/
+hospital-docs/
+results-*.json
