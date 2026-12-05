@@ -31,6 +31,7 @@ class Settings:
     schema_cache_seconds: int = 600
     history_turns: int = 8
     hmis_timeout_seconds: float = 30.0
+    llm_timeout_seconds: float = 60.0
 
 
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
@@ -51,4 +52,5 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         or "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
         schema_cache_seconds=int(env.get("SCHEMA_CACHE_SECONDS") or 600),
         hmis_timeout_seconds=float(env.get("HMIS_TIMEOUT_SECONDS") or 30),
+        llm_timeout_seconds=float(env.get("LLM_TIMEOUT_SECONDS") or 60),
     )
